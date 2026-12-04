@@ -2,38 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HomePulse" />
-  <meta name="application-name" content="HomePulse" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>HomePulse</title>
+  <meta name="theme-color" content="#1e293b" />
+  <title>HomePulse — Household Floor Plan & Timers</title>
 
-  <!-- Dynamic Manifest & PNG Icon Setup for Native-Like Installability -->
-  <link id="pwa-manifest" rel="manifest" />
-  <link id="apple-icon" rel="apple-touch-icon" />
-  <link id="fav-icon" rel="icon" type="image/png" />
+  <!-- Inline HomePulse App Icon (SVG Data URI for Browser Tab & Home Screen) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Cpath d='M96 236L256 108L416 236V404H96V236Z' fill='none' stroke='%23f8fafc' stroke-width='22' stroke-linejoin='round'/%3E%3Crect x='192' y='216' width='128' height='148' rx='18' fill='%23334155' stroke='%2338bdf8' stroke-width='14'/%3E%3Ccircle cx='256' cy='300' r='38' fill='none' stroke='%23fb923c' stroke-width='14'/%3E%3Ccircle cx='392' cy='128' r='52' fill='%23fb923c'/%3E%3Cpath d='M392 98V128L414 142' fill='none' stroke='%230f172a' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%231e293b'/%3E%3Cpath d='M96 236L256 108L416 236V404H96V236Z' fill='none' stroke='%23f8fafc' stroke-width='22' stroke-linejoin='round'/%3E%3Crect x='192' y='216' width='128' height='148' rx='18' fill='%23334155' stroke='%2338bdf8' stroke-width='14'/%3E%3Ccircle cx='256' cy='300' r='38' fill='none' stroke='%23fb923c' stroke-width='14'/%3E%3Ccircle cx='392' cy='128' r='52' fill='%23fb923c'/%3E%3Cpath d='M392 98V128L414 142' fill='none' stroke='%230f172a' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
-  <!-- Firebase Compat SDKs for Live Multi-Phone Sync -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
   <style>
-    html, body {
-      height: 100%;
-      overscroll-behavior-y: none;
+    body {
       -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      user-select: none;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior-y: contain;
     }
     @keyframes pulseRing {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -41,195 +28,45 @@
     }
     .pulse-active { animation: pulseRing 2s infinite ease-in-out; }
   </style>
-
-  <script>
-    // 1. Render crisp 512x512 PNG app icons on canvas so iOS/Android home screens get real raster PNGs
-    (function setupNativeAppAssets() {
-      function createIconPng(size) {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const s = size / 512;
-
-        // Background gradient
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#1e293b');
-        grad.addColorStop(1, '#0f172a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        // House outline
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 22 * s;
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(96 * s, 236 * s);
-        ctx.lineTo(256 * s, 108 * s);
-        ctx.lineTo(416 * s, 236 * s);
-        ctx.lineTo(416 * s, 404 * s);
-        ctx.lineTo(96 * s, 404 * s);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Washer body
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 14 * s;
-        ctx.beginPath();
-        ctx.roundRect(192 * s, 216 * s, 128 * s, 148 * s, 18 * s);
-        ctx.fill();
-        ctx.stroke();
-
-        // Washer drum
-        ctx.strokeStyle = '#fb923c';
-        ctx.lineWidth = 14 * s;
-        ctx.beginPath();
-        ctx.arc(256 * s, 300 * s, 38 * s, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Timer badge
-        ctx.fillStyle = '#fb923c';
-        ctx.beginPath();
-        ctx.arc(392 * s, 128 * s, 52 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 12 * s;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(392 * s, 98 * s);
-        ctx.lineTo(392 * s, 128 * s);
-        ctx.lineTo(414 * s, 142 * s);
-        ctx.stroke();
-
-        return canvas.toDataURL('image/png');
-      }
-
-      const icon192 = createIconPng(192);
-      const icon512 = createIconPng(512);
-
-      document.getElementById('fav-icon').href = icon192;
-      document.getElementById('apple-icon').href = icon512;
-
-      const manifest = {
-        name: 'HomePulse — House & Laundry Status',
-        short_name: 'HomePulse',
-        description: 'Live floor plan & appliance timers for our 10-person home',
-        start_url: window.location.href,
-        scope: './',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
-        icons: [
-          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
-
-      // 2. Register inline Service Worker for offline app-shell caching & Chrome install prompt
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'homepulse-pwa-v1';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.origin + '/']).catch(() => {}))
-            );
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
-    })();
-  </script>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-slate-100 text-slate-800 antialiased select-none">
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo, useRef } = React;
+    const { useState, useEffect, useMemo } = React;
 
-    // Optional: Paste your Firebase Realtime Database config object here if you want it pre-wired
-    const HARDCODED_FIREBASE_CONFIG = null;
-
+    // --- Default 10 Housemates ---
     const DEFAULT_MEMBERS = [
-      { id: 'm1', name: 'Member 1' },
-      { id: 'm2', name: 'Member 2' },
-      { id: 'm3', name: 'Member 3' },
-      { id: 'm4', name: 'Member 4' },
-      { id: 'm5', name: 'Member 5' },
-      { id: 'm6', name: 'Member 6' },
-      { id: 'm7', name: 'Member 7' },
-      { id: 'm8', name: 'Member 8' },
-      { id: 'm9', name: 'Member 9' },
-      { id: 'm10', name: 'Member 10' },
+      { id: 'm1', name: 'Member 1', color: 'bg-emerald-600' },
+      { id: 'm2', name: 'Member 2', color: 'bg-sky-600' },
+      { id: 'm3', name: 'Member 3', color: 'bg-amber-600' },
+      { id: 'm4', name: 'Member 4', color: 'bg-rose-600' },
+      { id: 'm5', name: 'Member 5', color: 'bg-violet-600' },
+      { id: 'm6', name: 'Member 6', color: 'bg-teal-600' },
+      { id: 'm7', name: 'Member 7', color: 'bg-orange-600' },
+      { id: 'm8', name: 'Member 8', color: 'bg-indigo-600' },
+      { id: 'm9', name: 'Member 9', color: 'bg-pink-600' },
+      { id: 'm10', name: 'Member 10', color: 'bg-cyan-600' },
     ];
 
+    // --- Interactive Appliances & All 5 Restrooms Mapped to Your Cubicasa Floor Plan ---
     const INITIAL_FIXTURES = [
-      { id: 'washer', name: 'Washer', room: 'Laundry', needsEmpty: true, defaultMins: 45, presets: [30, 45, 60], x: 31, y: 56, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'dryer', name: 'Dryer', room: 'Laundry', needsEmpty: true, defaultMins: 60, presets: [40, 60, 75], x: 31, y: 63, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'bath-top-1', name: 'Primary Bath 1', room: 'Primary Suite', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 31, y: 12, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'bath-top-2', name: 'Primary Bath 2', room: 'Primary Suite', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 31, y: 21, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'bath-west', name: 'West Hall Bath', room: 'West Wing', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 11, y: 38, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'bath-east', name: 'East Hall Bath', room: 'Center Wing', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 52, y: 55, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'bath-lower', name: 'Lower Bath', room: 'Lower Hall', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 45, y: 62, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'main-stove', name: 'Main Stove', room: 'Main Kitchen', needsEmpty: false, defaultMins: 30, presets: [15, 30, 45], x: 46, y: 15, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'dishwasher', name: 'Dishwasher', room: 'Main Kitchen', needsEmpty: true, defaultMins: 60, presets: [45, 60, 90], x: 46, y: 24, status: 'free', user: null, endTime: null, queue: [] },
-      { id: 'rear-kitchen', name: 'Rear Kitchen', room: 'Rear Kitchen', needsEmpty: false, defaultMins: 25, presets: [15, 25, 40], x: 40, y: 71, status: 'free', user: null, endTime: null, queue: [] },
+      // Laundry Room
+      { id: 'washer', name: 'Washer', room: 'Laundry', type: 'laundry', needsEmpty: true, defaultMins: 45, presets: [30, 45, 60], x: 31, y: 56, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'dryer', name: 'Dryer', room: 'Laundry', type: 'laundry', needsEmpty: true, defaultMins: 60, presets: [40, 60, 75], x: 31, y: 63, status: 'free', user: null, endTime: null, queue: [] },
+      // All 5 Bathrooms
+      { id: 'bath-top-1', name: 'Primary Bath 1', room: 'Primary Suite', type: 'bath', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 31, y: 12, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'bath-top-2', name: 'Primary Bath 2', room: 'Primary Suite', type: 'bath', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 31, y: 21, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'bath-west', name: 'West Hall Bath', room: 'West Wing', type: 'bath', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 11, y: 38, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'bath-east', name: 'East Hall Bath', room: 'Center Wing', type: 'bath', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 52, y: 55, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'bath-lower', name: 'Lower Bath', room: 'Lower Hall', type: 'bath', needsEmpty: false, defaultMins: 15, presets: [10, 15, 25], x: 45, y: 62, status: 'free', user: null, endTime: null, queue: [] },
+      // Main & Rear Kitchens
+      { id: 'main-stove', name: 'Main Stove', room: 'Main Kitchen', type: 'kitchen', needsEmpty: false, defaultMins: 30, presets: [15, 30, 45], x: 46, y: 15, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'dishwasher', name: 'Dishwasher', room: 'Main Kitchen', type: 'kitchen', needsEmpty: true, defaultMins: 60, presets: [45, 60, 90], x: 46, y: 24, status: 'free', user: null, endTime: null, queue: [] },
+      { id: 'rear-kitchen', name: 'Rear Kitchen', room: 'Rear Kitchen', type: 'kitchen', needsEmpty: false, defaultMins: 25, presets: [15, 25, 40], x: 40, y: 71, status: 'free', user: null, endTime: null, queue: [] },
     ];
 
-    const LOCAL_STATE_KEY = 'homepulse_pwa_v4_state';
-    const CLOUD_CFG_KEY = 'homepulse_firebase_cfg_v4';
-
-    // Web Audio API gentle chime when a timer completes while app is open
-    function playCompletionChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.14);
-          osc.stop(ctx.currentTime + idx * 0.14 + 0.46);
-        });
-      } catch (e) {}
-    }
-
-    function sendSystemNotification(title, body) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(title, { body, tag: 'homepulse-timer' });
-        } catch (e) {}
-      }
-    }
+    const STORAGE_KEY = 'homepulse_v2_state';
 
     function formatRemaining(ms) {
       if (ms <= 0) return '00:00';
@@ -239,64 +76,17 @@
       return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
-    function loadInitialCloudConfig() {
-      if (HARDCODED_FIREBASE_CONFIG) return HARDCODED_FIREBASE_CONFIG;
-      try {
-        const hash = window.location.hash || '';
-        const match = hash.match(/sync=([^&]+)/);
-        if (match && match[1]) {
-          const decoded = JSON.parse(atob(decodeURIComponent(match[1])));
-          if (decoded && decoded.databaseURL) {
-            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(decoded));
-            return decoded;
-          }
-        }
-      } catch (e) {}
-      try {
-        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY));
-        if (saved && saved.databaseURL) return saved;
-      } catch (e) {}
-      return null;
-    }
-
-    function parseFirebasePaste(raw) {
-      const text = raw.trim();
-      if (!text) return null;
-      const dbMatch = text.match(/databaseURL\s*[:=]\s*["'`]([^"'`]+)["'`]/);
-      const apiMatch = text.match(/apiKey\s*[:=]\s*["'`]([^"'`]+)["'`]/);
-      const projMatch = text.match(/projectId\s*[:=]\s*["'`]([^"'`]+)["'`]/);
-      const appMatch = text.match(/appId\s*[:=]\s*["'`]([^"'`]+)["'`]/);
-
-      if (dbMatch && dbMatch[1]) {
-        return {
-          apiKey: apiMatch ? apiMatch[1] : 'public',
-          databaseURL: dbMatch[1].replace(/\/$/, ''),
-          projectId: projMatch ? projMatch[1] : 'homepulse',
-          appId: appMatch ? appMatch[1] : 'homepulse-web',
-        };
-      }
-      if (/^https:\/\/[a-zA-Z0-9.-]+(firebaseio\.com|firebasedatabase\.app)\/?$/.test(text)) {
-        return {
-          apiKey: 'public',
-          databaseURL: text.replace(/\/$/, ''),
-          projectId: 'homepulse',
-          appId: 'homepulse-web',
-        };
-      }
-      return null;
-    }
-
     function App() {
       const [members, setMembers] = useState(() => {
         try {
-          const saved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY));
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
           return saved?.members || DEFAULT_MEMBERS;
         } catch { return DEFAULT_MEMBERS; }
       });
 
       const [fixtures, setFixtures] = useState(() => {
         try {
-          const saved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY));
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
           return saved?.fixtures || INITIAL_FIXTURES;
         } catch { return INITIAL_FIXTURES; }
       });
@@ -305,132 +95,26 @@
         return localStorage.getItem('homepulse_active_member') || 'm1';
       });
 
-      const [cloudConfig, setCloudConfig] = useState(() => loadInitialCloudConfig());
-      const [syncStatus, setSyncStatus] = useState('local');
-      const [syncErrorMsg, setSyncErrorMsg] = useState('');
-      const dbRef = useRef(null);
-
-      // Native Install & Notification States
-      const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
-      const [isStandalone, setIsStandalone] = useState(() => {
-        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      });
-      const [showInstallBanner, setShowInstallBanner] = useState(true);
-      const [notifPerm, setNotifPerm] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'));
-      const [activeTab, setActiveTab] = useState('map'); // 'map' | 'list'
-
       const [selectedId, setSelectedId] = useState(null);
       const [customMins, setCustomMins] = useState(30);
       const [now, setNow] = useState(Date.now());
       const [showRosterModal, setShowRosterModal] = useState(false);
-      const [showSyncModal, setShowSyncModal] = useState(false);
-      const [rawConfigInput, setRawConfigInput] = useState('');
-      const [copiedInvite, setCopiedInvite] = useState(false);
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
       const activeMember = useMemo(
         () => members.find(m => m.id === activeMemberId) || members[0],
         [members, activeMemberId]
       );
 
-      // Capture native Android/Chrome beforeinstallprompt
+      // Persist state locally
       useEffect(() => {
-        const handler = (e) => {
-          e.preventDefault();
-          setDeferredInstallPrompt(e);
-        };
-        window.addEventListener('beforeinstallprompt', handler);
-        window.addEventListener('appinstalled', () => {
-          setIsStandalone(true);
-          setDeferredInstallPrompt(null);
-        });
-        return () => window.removeEventListener('beforeinstallprompt', handler);
-      }, []);
-
-      const triggerNativeInstall = async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          setDeferredInstallPrompt(null);
-        }
-      };
-
-      const requestNotifications = async () => {
-        if (!('Notification' in window)) return;
-        const res = await Notification.requestPermission();
-        setNotifPerm(res);
-      };
-
-      // Firebase Realtime Sync
-      useEffect(() => {
-        if (!cloudConfig || !cloudConfig.databaseURL) {
-          setSyncStatus('local');
-          dbRef.current = null;
-          return;
-        }
-        try {
-          setSyncStatus('connecting');
-          setSyncErrorMsg('');
-          const appName = 'homepulse-' + btoa(cloudConfig.databaseURL).slice(0, 12);
-          const existing = firebase.apps.find(a => a.name === appName);
-          const appInstance = existing || firebase.initializeApp(cloudConfig, appName);
-          const database = firebase.database(appInstance);
-          const houseRef = database.ref('homepulse/household_v1');
-          dbRef.current = houseRef;
-
-          const onValueChange = (snapshot) => {
-            const val = snapshot.val();
-            setSyncStatus('live');
-            if (!val) {
-              houseRef.set({ members, fixtures, updatedAt: Date.now() });
-              return;
-            }
-            if (Array.isArray(val.members) && val.members.length > 0) setMembers(val.members);
-            if (Array.isArray(val.fixtures) && val.fixtures.length > 0) {
-              setFixtures(val.fixtures.map(item => ({
-                ...item,
-                queue: Array.isArray(item.queue) ? item.queue : [],
-                presets: Array.isArray(item.presets) ? item.presets : [15, 30, 45],
-              })));
-            }
-          };
-
-          const onError = (err) => {
-            setSyncStatus('error');
-            setSyncErrorMsg(err.message || 'Check Firebase Realtime Database Rules');
-          };
-
-          houseRef.on('value', onValueChange, onError);
-          return () => houseRef.off('value', onValueChange);
-        } catch (err) {
-          setSyncStatus('error');
-          setSyncErrorMsg(err.message || 'Invalid Firebase configuration');
-        }
-      }, [cloudConfig]);
-
-      const commitState = (nextMembers, nextFixtures) => {
-        setMembers(nextMembers);
-        setFixtures(nextFixtures);
-        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify({ members: nextMembers, fixtures: nextFixtures }));
-        if (dbRef.current) {
-          dbRef.current.set({
-            members: nextMembers,
-            fixtures: nextFixtures,
-            updatedAt: Date.now(),
-          }).catch(err => {
-            setSyncStatus('error');
-            setSyncErrorMsg(err.message || 'Failed to sync update');
-          });
-        }
-      };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ members, fixtures }));
+      }, [members, fixtures]);
 
       useEffect(() => {
         localStorage.setItem('homepulse_active_member', activeMemberId);
       }, [activeMemberId]);
 
-      // 1-second live timer + chime + notification when finished
+      // 1-second live timer & auto-transition to "needs_empty" or "free"
       useEffect(() => {
         const interval = setInterval(() => {
           const currentTime = Date.now();
@@ -440,15 +124,6 @@
             const next = prev.map(f => {
               if (f.status === 'in_use' && f.endTime && currentTime >= f.endTime) {
                 changed = true;
-                playCompletionChime();
-                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-                const nextPerson = (f.queue && f.queue.length > 0) ? ` Next up: ${f.queue[0]}.` : '';
-                sendSystemNotification(
-                  `${f.name} is Done!`,
-                  f.needsEmpty
-                    ? `${f.user}'s cycle finished — please unload.${nextPerson}`
-                    : `${f.name} is now open.${nextPerson}`
-                );
                 return {
                   ...f,
                   status: f.needsEmpty ? 'needs_empty' : 'free',
@@ -458,17 +133,11 @@
               }
               return f;
             });
-            if (changed) {
-              localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify({ members, fixtures: next }));
-              if (dbRef.current) {
-                dbRef.current.update({ fixtures: next, updatedAt: Date.now() }).catch(() => {});
-              }
-            }
             return changed ? next : prev;
           });
         }, 1000);
         return () => clearInterval(interval);
-      }, [members]);
+      }, []);
 
       const selectedFixture = useMemo(
         () => fixtures.find(f => f.id === selectedId) || null,
@@ -476,11 +145,455 @@
       );
 
       useEffect(() => {
-        if (selectedFixture) setCustomMins(selectedFixture.defaultMins);
+        if (selectedFixture) {
+          setCustomMins(selectedFixture.defaultMins);
+        }
       }, [selectedId]);
 
       const startTimer = (fixtureId, mins) => {
-        if (navigator.vibrate) navigator.vibrate(30);
         const durationMs = Math.max(1, Number(mins)) * 60 * 1000;
-        const nextFixtures = fixtures.map(f => {
-          if (f.id !== fixtu
+        setFixtures(prev => prev.map(f => {
+          if (f.id !== fixtureId) return f;
+          const remainingQueue = (f.queue || []).filter(name => name !== activeMember.name);
+          return {
+            ...f,
+            status: 'in_use',
+            user: activeMember.name,
+            endTime: Date.now() + durationMs,
+            queue: remainingQueue,
+          };
+        }));
+        setSelectedId(null);
+      };
+
+      const finishOrEmpty = (fixtureId) => {
+        setFixtures(prev => prev.map(f => {
+          if (f.id !== fixtureId) return f;
+          return {
+            ...f,
+            status: 'free',
+            user: null,
+            endTime: null,
+          };
+        }));
+        setSelectedId(null);
+      };
+
+      const toggleQueue = (fixtureId) => {
+        setFixtures(prev => prev.map(f => {
+          if (f.id !== fixtureId) return f;
+          const q = f.queue || [];
+          const exists = q.includes(activeMember.name);
+          return {
+            ...f,
+            queue: exists ? q.filter(n => n !== activeMember.name) : [...q, activeMember.name],
+          };
+        }));
+      };
+
+      const updateMemberName = (id, newName) => {
+        setMembers(prev => prev.map(m => m.id === id ? { ...m, name: newName } : m));
+      };
+
+      const counts = useMemo(() => {
+        return {
+          free: fixtures.filter(f => f.status === 'free').length,
+          inUse: fixtures.filter(f => f.status === 'in_use').length,
+          empty: fixtures.filter(f => f.status === 'needs_empty').length,
+        };
+      }, [fixtures]);
+
+      return (
+        <div className="min-h-screen flex flex-col max-w-4xl mx-auto pb-8">
+          {/* Top Bar */}
+          <header className="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-orange-400 flex items-center justify-center font-bold text-slate-950 shadow">
+                HP
+              </div>
+              <div>
+                <h1 className="font-bold text-base leading-tight">HomePulse</h1>
+                <p className="text-[11px] text-slate-400">10-Person House Status Map</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="flex items-center bg-slate-800 rounded-lg px-2 py-1 border border-slate-700">
+                <span className="text-xs text-slate-400 mr-1.5">I am:</span>
+                <select
+                  value={activeMemberId}
+                  onChange={e => setActiveMemberId(e.target.value)}
+                  className="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
+                >
+                  {members.map(m => (
+                    <option key={m.id} value={m.id} className="bg-slate-900 text-white">
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                onClick={() => setShowRosterModal(true)}
+                className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition"
+              >
+                Edit Names
+              </button>
+            </div>
+          </header>
+
+          {/* Status Summary Strip */}
+          <div className="grid grid-cols-3 gap-2 px-3 pt-3">
+            <div className="bg-white rounded-xl p-2.5 border border-emerald-200 shadow-sm flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-600">Open</span>
+              <span className="text-sm font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">{counts.free}</span>
+            </div>
+            <div className="bg-white rounded-xl p-2.5 border border-rose-200 shadow-sm flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-600">In Use</span>
+              <span className="text-sm font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">{counts.inUse}</span>
+            </div>
+            <div className="bg-white rounded-xl p-2.5 border border-amber-200 shadow-sm flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-600">Needs Empty</span>
+              <span className="text-sm font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">{counts.empty}</span>
+            </div>
+          </div>
+
+          {/* Interactive Floor Plan Canvas */}
+          <main className="px-3 pt-3">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 sm:p-4">
+              <div className="flex items-center justify-between mb-2 px-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tap any washer, dryer, bath, or kitchen</span>
+                <div className="flex items-center gap-3 text-[11px] font-medium">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Open</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Busy</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Done</span>
+                </div>
+              </div>
+
+              {/* Architectural SVG Matching User's Exact Floor Plan */}
+              <div className="relative w-full aspect-[4/5] max-h-[680px] mx-auto bg-slate-50 rounded-xl overflow-hidden border border-slate-200">
+                <svg viewBox="0 0 400 500" className="w-full h-full">
+                  {/* Outer Perimeter & Rooms (Cubicasa Color Palette: Peach Bedrooms, Pale Blue Wet Rooms, Cream Living) */}
+                  <g stroke="#57534e" strokeWidth="3" strokeLinejoin="round">
+                    {/* Primary Bedroom (Top Left) */}
+                    <rect x="20" y="30" width="95" height="135" fill="#E4BF9F" />
+                    {/* Primary Bath 1 & 2 */}
+                    <rect x="115" y="30" width="42" height="48" fill="#D4E1E7" />
+                    <rect x="115" y="78" width="42" height="48" fill="#D4E1E7" />
+                    {/* Primary WIC */}
+                    <rect x="115" y="126" width="42" height="39" fill="#F6EFE8" />
+
+                    {/* Main Kitchen (Top Center with Bay Window) */}
+                    <polygon points="157,30 185,30 190,22 215,22 220,30 245,30 245,165 157,165" fill="#F6EFE8" />
+
+                    {/* Dining Area (Top Right with Fireplace) */}
+                    <polygon points="245,55 375,55 375,105 383,105 383,130 375,130 375,165 245,165" fill="#F6EFE8" />
+
+                    {/* Main Horizontal Hall & Foyer */}
+                    <polygon points="75,165 275,165 275,275 235,275 235,195 140,195 140,275 115,275 115,195 75,195" fill="#F6EFE8" />
+
+                    {/* West Hall Bath */}
+                    <rect x="20" y="165" width="55" height="38" fill="#D4E1E7" />
+
+                    {/* Middle-Left Bedroom */}
+                    <rect x="20" y="203" width="75" height="65" fill="#E4BF9F" />
+                    <rect x="95" y="203" width="20" height="65" fill="#F6EFE8" />
+
+                    {/* Center Bedroom */}
+                    <rect x="140" y="195" width="95" height="65" fill="#E4BF9F" />
+
+                    {/* Living Room (Middle Right) */}
+                    <rect x="275" y="165" width="100" height="100" fill="#F6EFE8" />
+
+                    {/* Bottom-Left Bedroom */}
+                    <rect x="20" y="268" width="95" height="65" fill="#E4BF9F" />
+
+                    {/* Central Laundry Room */}
+                    <rect x="115" y="275" width="42" height="68" fill="#D4E1E7" />
+
+                    {/* Center WIC & East Hall Bath */}
+                    <rect x="157" y="260" width="38" height="35" fill="#F6EFE8" />
+                    <rect x="195" y="260" width="40" height="35" fill="#D4E1E7" />
+
+                    {/* Lower Shared Bath */}
+                    <rect x="157" y="295" width="78" height="48" fill="#D4E1E7" />
+
+                    {/* Rear Kitchen */}
+                    <rect x="115" y="343" width="105" height="65" fill="#F6EFE8" />
+
+                    {/* Rear-Right Bedroom */}
+                    <rect x="220" y="335" width="55" height="73" fill="#E4BF9F" />
+
+                    {/* Bottom Wide Bedroom */}
+                    <rect x="135" y="408" width="130" height="65" fill="#E4BF9F" />
+                  </g>
+
+                  {/* Subtle Architectural Room Labels */}
+                  <g fill="#78716c" fontSize="7.5" fontFamily="sans-serif" textAnchor="middle" fontWeight="600">
+                    <text x="67" y="95">Primary Bedroom</text>
+                    <text x="201" y="65">Main Kitchen</text>
+                    <text x="310" y="112">Dining Area</text>
+                    <text x="325" y="218">Living Room</text>
+                    <text x="57" y="238">Bedroom</text>
+                    <text x="187" y="230">Bedroom</text>
+                    <text x="67" y="303">Bedroom</text>
+                    <text x="136" y="340">Laundry</text>
+                    <text x="167" y="398">Rear Kitchen</text>
+                    <text x="247" y="374">Bedroom</text>
+                    <text x="200" y="444">Bedroom</text>
+                  </g>
+                </svg>
+
+                {/* Interactive Fixture Pins Overlaid on Floor Plan */}
+                {fixtures.map(f => {
+                  const remaining = f.status === 'in_use' && f.endTime ? Math.max(0, f.endTime - now) : 0;
+                  const isBusy = f.status === 'in_use';
+                  const isEmptyWarn = f.status === 'needs_empty';
+                  const qCount = (f.queue || []).length;
+
+                  let badgeClasses = 'bg-emerald-600 text-white border-white hover:bg-emerald-500';
+                  if (isBusy) badgeClasses = 'bg-rose-600 text-white border-rose-200 pulse-active';
+                  if (isEmptyWarn) badgeClasses = 'bg-amber-500 text-slate-950 border-amber-200 pulse-active';
+
+                  return (
+                    <button
+                      key={f.id}
+                      onClick={() => setSelectedId(f.id)}
+                      style={{ left: `${f.x}%`, top: `${f.y}%` }}
+                      className={`-translate-x-1/2 -translate-y-1/2 absolute z-10 px-2 py-1 rounded-xl border-2 shadow-md transition transform active:scale-95 flex flex-col items-center min-w-[68px] ${badgeClasses}`}
+                    >
+                      <span className="text-[10px] font-bold leading-tight whitespace-nowrap">{f.name}</span>
+                      {isBusy && (
+                        <span className="text-[9px] font-mono font-bold leading-tight bg-black/25 px-1 rounded mt-0.5">
+                          {formatRemaining(remaining)} • {f.user}
+                        </span>
+                      )}
+                      {isEmptyWarn && (
+                        <span className="text-[9px] font-bold leading-tight bg-white/40 px-1 rounded mt-0.5">
+                          Done ({f.user})
+                        </span>
+                      )}
+                      {!isBusy && !isEmptyWarn && (
+                        <span className="text-[9px] opacity-90 leading-tight">Open</span>
+                      )}
+                      {qCount > 0 && (
+                        <span className="absolute -top-2 -right-2 bg-slate-900 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                          +{qCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Live Active List Below Map for Quick Glance */}
+            <div className="mt-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Active & Queue Status</h2>
+              {fixtures.filter(f => f.status !== 'free' || (f.queue && f.queue.length > 0)).length === 0 ? (
+                <p className="text-xs text-slate-400 py-2">All washers, dryers, restrooms, and kitchens are currently open.</p>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {fixtures
+                    .filter(f => f.status !== 'free' || (f.queue && f.queue.length > 0))
+                    .map(f => {
+                      const remaining = f.status === 'in_use' && f.endTime ? Math.max(0, f.endTime - now) : 0;
+                      return (
+                        <div
+                          key={f.id}
+                          onClick={() => setSelectedId(f.id)}
+                          className="py-2 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded-lg"
+                        >
+                          <div>
+                            <div className="text-sm font-bold text-slate-800">{f.name}</div>
+                            <div className="text-xs text-slate-500">
+                              {f.status === 'in_use' && `Used by ${f.user}`}
+                              {f.status === 'needs_empty' && `Finished — ${f.user}'s items still inside`}
+                              {f.queue && f.queue.length > 0 && ` • Next up: ${f.queue.join(', ')}`}
+                            </div>
+                          </div>
+                          <div>
+                            {f.status === 'in_use' && (
+                              <span className="font-mono text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg">
+                                {formatRemaining(remaining)}
+                              </span>
+                            )}
+                            {f.status === 'needs_empty' && (
+                              <span className="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">
+                                Empty Me
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+          </main>
+
+          {/* Fixture Control Modal */}
+          {selectedFixture && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+              <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 border border-slate-200">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      {selectedFixture.room}
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-900">{selectedFixture.name}</h3>
+                  </div>
+                  <button
+                    onClick={() => setSelectedId(null)}
+                    className="text-slate-400 hover:text-slate-700 font-bold text-lg px-2"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {selectedFixture.status === 'free' && (
+                  <div>
+                    <p className="text-xs text-slate-600 mb-3">
+                      Starting as <span className="font-bold text-slate-900">{activeMember.name}</span>. Choose cycle time:
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 mb-3">
+                      {selectedFixture.presets.map(mins => (
+                        <button
+                          key={mins}
+                          onClick={() => startTimer(selectedFixture.id, mins)}
+                          className="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xs transition"
+                        >
+                          {mins} min
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        max="240"
+                        value={customMins}
+                        onChange={e => setCustomMins(e.target.value)}
+                        className="w-24 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold"
+                      />
+                      <button
+                        onClick={() => startTimer(selectedFixture.id, customMins)}
+                        className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl py-2 transition"
+                      >
+                        Start Custom Timer
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {selectedFixture.status === 'in_use' && (
+                  <div className="space-y-3">
+                    <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between">
+                      <div>
+                        <div className="text-xs text-rose-700 font-medium">Currently used by</div>
+                        <div className="text-base font-bold text-rose-950">{selectedFixture.user}</div>
+                      </div>
+                      <div className="text-xl font-mono font-bold text-rose-700">
+                        {formatRemaining(Math.max(0, (selectedFixture.endTime || 0) - now))}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-bold text-slate-700">Next Up Queue</span>
+                        <button
+                          onClick={() => toggleQueue(selectedFixture.id)}
+                          className={`text-xs font-bold px-2.5 py-1 rounded-lg transition ${
+                            (selectedFixture.queue || []).includes(activeMember.name)
+                              ? 'bg-slate-200 text-slate-700'
+                              : 'bg-sky-600 text-white'
+                          }`}
+                        >
+                          {(selectedFixture.queue || []).includes(activeMember.name)
+                            ? 'Leave Queue'
+                            : `Join as ${activeMember.name}`}
+                        </button>
+                      </div>
+                      {(selectedFixture.queue || []).length === 0 ? (
+                        <p className="text-xs text-slate-400">Nobody waiting yet.</p>
+                      ) : (
+                        <ol className="list-decimal list-inside text-xs font-semibold text-slate-700 space-y-0.5">
+                          {selectedFixture.queue.map((person, idx) => (
+                            <li key={idx}>{person}</li>
+                          ))}
+                        </ol>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => finishOrEmpty(selectedFixture.id)}
+                      className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm"
+                    >
+                      End Early & Mark Open
+                    </button>
+                  </div>
+                )}
+
+                {selectedFixture.status === 'needs_empty' && (
+                  <div className="space-y-3">
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                      <div className="text-sm font-bold text-amber-900">Cycle Complete!</div>
+                      <p className="text-xs text-amber-800 mt-0.5">
+                        <span className="font-bold">{selectedFixture.user}</span>'s items are still inside. Tap below once unloaded.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => finishOrEmpty(selectedFixture.id)}
+                      className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow"
+                    >
+                      I Emptied It — Mark Open
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Edit 10 Housemate Names Modal */}
+          {showRosterModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+              <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 border border-slate-200 max-h-[85vh] overflow-y-auto">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-bold text-slate-900">Customize 10 Housemate Names</h3>
+                  <button
+                    onClick={() => setShowRosterModal(false)}
+                    className="text-slate-400 hover:text-slate-700 font-bold text-lg px-2"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {members.map((m, i) => (
+                    <div key={m.id} className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-400 w-5">{i + 1}.</span>
+                      <input
+                        type="text"
+                        value={m.name}
+                        onChange={e => updateMemberName(m.id, e.target.value)}
+                        className="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:border-sky-500"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <button
+                  onClick={() => setShowRosterModal(false)}
+                  className="mt-4 w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm"
+                >
+                  Save Names
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
